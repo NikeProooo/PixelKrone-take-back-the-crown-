@@ -124,7 +124,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--mint)}
 <div class="screen" id="over" hidden><h2>AUTSCH!</h2><p id="overinfo"></p><button class="btn gold" id="bretry">NOCHMAL</button><div class="row"><button class="btn" data-go="shop">SHOP</button><button class="btn" data-go="select">LEVELAUSWAHL</button></div></div>
 <div class="screen" id="clear" hidden><h2 id="cleartitle">GESCHAFFT!</h2><p id="clearinfo"></p><button class="btn gold" id="bnext">WEITER</button><div class="row"><button class="btn" data-go="shop">SHOP</button><button class="btn" data-go="select">LEVELAUSWAHL</button></div></div>
 <div class="screen" id="backup" hidden><h2>SICHERUNG</h2><p id="bkmsg" role="status"></p><textarea id="bkcode" aria-label="Sicherungscode" rows="5" style="width:min(520px,90%);font:14px monospace;-webkit-user-select:text;user-select:text;touch-action:auto"></textarea><div class="row"><button class="btn gold" id="bkcopy">KOPIEREN</button><button class="btn" id="bkload">CODE LADEN</button><button class="btn" data-go="title">ZURÜCK</button></div></div>
-<div class="screen" id="online" hidden><h2>ONLINE-MODUS</h2><div class="row"><button class="btn gold">⚔ 1v1</button><button class="btn gold" id="n2">⚔ 2v2</button><button class="btn gold" id="n3">⚔ 3v3</button></div><p id="netmsg" role="status"></p><div class="row"><button class="btn gold" id="nrandom">ZUFALLSGEGNER</button><button class="btn" id="nhost">CODE ERSTELLEN</button></div><div class="row"><input id="ncode" maxlength="6" placeholder="CODE" aria-label="Freundes-Code" style="width:8em;font-size:18px;text-transform:uppercase;text-align:center"><button class="btn" id="njoin">BEITRETEN</button></div><button class="btn small" data-go="title">ZURÜCK</button></div>
+<div class="screen" id="online" hidden><h2>ONLINE-MODUS</h2><div class="row"><button class="btn gold">⚔ 1v1</button><button class="btn" disabled>2v2 · BALD</button><button class="btn" disabled>3v3 · BALD</button></div><p id="netmsg" role="status"></p><div class="row"><button class="btn gold" id="nrandom">ZUFALLSGEGNER</button><button class="btn" id="nhost">CODE ERSTELLEN</button></div><div class="row"><input id="ncode" maxlength="6" placeholder="CODE" aria-label="Freundes-Code" style="width:8em;font-size:18px;text-transform:uppercase;text-align:center"><button class="btn" id="njoin">BEITRETEN</button></div><button class="btn small" data-go="title">ZURÜCK</button></div>
 <div class="screen" id="opts" hidden></div>
 <div id="rotate"><h2>↻</h2><p>Bitte dreh dein Gerät ins Querformat.</p><button class="btn small" id="bforce">TROTZDEM SPIELEN</button></div>
 </div>
@@ -764,7 +764,7 @@ function update(){
   music();updateWorld();
   if(mode==='play'){updatePlayer();if(mode==='play'){updateFoes();updateBoss()}}
   camX=Math.round(Math.max(0,Math.min(L.w-W,P.x-W*.4+P.face*14))*.14+camX*.86);
-  if(L.boss&&!L.net&&!L.big)camX=Math.round((L.w-W)/2);
+  if(L.boss&&!L.net)camX=Math.round((L.w-W)/2);
   if(tick%3===0){const s=skin();$('cd').style.height=(P.cd/(P.cdm||s.cd)*100)+'%';$('cdz').style.height=(P.cdz/6)+'%';$('cdl').style.height=(P.cdl/4.2)+'%'}
  }else if(mode==='menu'){camX=(camX+.5)%(L.w-W)}
  if(mode!=='pause'){for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=.08;q.t--}parts=parts.filter(q=>q.t>0)}
@@ -952,86 +952,6 @@ $('bforce').onclick=()=>{$('rotate').hidden=true};
 resize();P=newPlayer(40,GY*T-16);requestAnimationFrame(t=>{lastT=t;loop(t)});
 // angemeldet bleiben, bis man auf ABMELDEN tippt
 const session=read('pixelkrone.session');if(session)enter(session.name);
-/* ---------- Freunde, Teamkämpfe, Effekte ---------- */
-const box=(css,par=document.body,tag='div',txt='')=>{const e=document.createElement(tag);e.style.cssText=css;e.textContent=txt;par.appendChild(e);return e};
-const btn=(par,txt,fn,cls='btn small')=>{const b=box('',par,'button',txt);b.className=cls;b.onclick=fn;return b};
-const FIX='position:fixed;z-index:50;font:10px var(--font);color:var(--ink);';
-const lob=box(FIX+'inset:0;background:#141028f2;overflow:auto;padding:20px;text-align:center;touch-action:auto;display:none');
-const side=box(FIX+'right:6px;top:60px;display:none;pointer-events:none');
-const ask=box(FIX+'left:50%;top:12px;transform:translateX(-50%);background:var(--panel);border:3px solid var(--gold);padding:10px;display:none');
-let inbox=null,inboxName='',T3=null,info='';
-const uid=n=>PRE+'u-'+[...new TextEncoder().encode(n.toLowerCase())].map(b=>b.toString(16)).join('');
-const me=()=>({name:user,char:save.skin==='admin'?'ritter':save.skin});
-function face(par,p,col){const r=box('display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:4px;color:'+col,par);box('',r,'span',p.name+(p.hp<=0?' ✖':''));const c=box('width:28px;height:46px;image-rendering:pixelated',r,'canvas');c.width=14;c.height=23;if(SKINS.some(s=>s.id===p.char))c.getContext('2d').drawImage(look(p.char,'','').stand,0,0)}
-function lobby(){
- lob.style.display='block';lob.textContent='';box('font-size:16px;margin:8px',lob,'div',T3?T3.size+'v'+T3.size+' LOBBY':'FREUNDE');box('margin:8px',lob,'div',info);
- if(!user){box('margin:8px',lob,'div','Bitte zuerst anmelden.')}
- if(T3){T3.list.forEach(p=>face(box('max-width:260px;margin:auto',lob),p,p.team?'#ff5d73':'#5ee6a8'));
-  if(T3.host&&T3.list.length>1)btn(lob,'KAMPF STARTEN',go,'btn gold');else box('margin:8px',lob,'div',T3.host?'Lade Freunde ein …':'Warte auf den Host …')}
- if(!T3||T3.host){const i=box('font:12px var(--font);padding:8px;margin:8px',lob,'input');i.placeholder='Benutzername';
-  btn(lob,'FREUND HINZUFÜGEN',()=>{const n=i.value.trim();if(n&&!(save.friends||[]).includes(n)){save.friends=[...(save.friends||[]),n];persist()}lobby()});
-  for(const n of save.friends||[]){const r=box('margin:6px',lob);box('margin-right:8px',r,'span',n);if(T3)btn(r,'EINLADEN',()=>invite(n));btn(r,'✖',()=>{save.friends=save.friends.filter(f=>f!==n);persist();lobby()})}}
- btn(lob,'SCHLIESSEN',()=>{leave();lob.style.display='none'},'btn');
-}
-function leave(){if(!T3)return;for(const p of T3.list)p.c?.close();T3.hc?.close();T3=null;side.style.display='none'}
-const cast=(o,not)=>{if(!T3)return;if(T3.host){for(const p of T3.list)if(p.c&&p.c!==not&&p.c.open)p.c.send(o)}else if(T3.hc.open)T3.hc.send(o)};
-const roster=()=>T3.list.map(p=>({name:p.name,char:p.char,team:p.team}));
-function invite(n){
- if(!inbox?.open){info='Verbinde noch … gleich nochmal versuchen.';return lobby()}
- const c=inbox.connect(uid(n),{reliable:true});info='Einladung an '+n+' geschickt (er muss das Spiel offen haben).';lobby();
- c.on('open',()=>c.send({t:'inv',from:user,size:T3.size}));
- c.on('data',d=>{if(!T3||!d)return;
-  if(d.t==='join'&&!T3.on&&T3.list.length<T3.size*2&&!T3.list.some(p=>p.c===c)&&SKINS.some(s=>s.id===d.char&&s.id!=='admin')){T3.list.push({name:String(d.name).slice(0,16),char:d.char,team:T3.list.length%2,c});cast({t:'lobby',list:roster(),size:T3.size});T3.list.forEach((p,i)=>p.c?.send({t:'you',i}));lobby()}
-  else{const i=T3.list.findIndex(p=>p.c===c);if(i>0)got3(d,i,c)}});
- c.on('close',()=>{if(!T3)return;const p=T3.list.find(p=>p.c===c);if(!p)return;if(T3.on){p.hp=0;cast({t:'s',i:T3.list.indexOf(p),hp:0})}else{T3.list=T3.list.filter(q=>q!==p);cast({t:'lobby',list:roster(),size:T3.size});T3.list.forEach((q,i)=>q.c?.send({t:'you',i}));lobby()}});
-}
-function got3(d,from,c){
- if(d.t==='s'){const i=T3.host?from:d.i,p=T3.list[i];if(!p||i===T3.me)return;p.hp=+d.hp;if('x'in d){p.tx=+d.x;p.ty=+d.y;p.face=d.f<0?-1:1;p.atk=d.a>0?8:0}if(T3.host)cast({...d,i},c)}
- if(d.t==='hit'){if(d.to===T3.me)hurt(d.n===2?2:1,T3.list[from]?.x);else if(T3.host)T3.list[d.to]?.c?.send(d)}
-}
-function incoming(c){c.on('data',d=>{if(!d)return;
- if(d.t==='inv'){if(T3||mode==='play')return;ask.textContent='';ask.style.display='block';box('margin:6px',ask,'div',String(d.from).slice(0,16)+' lädt dich ein ('+(d.size===3?'3v3':'2v2')+')');
-  btn(ask,'ANNEHMEN',()=>{ask.style.display='none';netClose();settle(false);T3={host:false,hc:c,size:d.size===3?3:2,list:[],me:-1};c.send({t:'join',...me()});info='';lobby()},'btn gold');btn(ask,'NEIN',()=>{ask.style.display='none';c.close()});c.on('close',()=>{ask.style.display='none'})}
- else if(T3&&T3.hc===c){if(d.t==='lobby'){T3.list=d.list;T3.size=d.size;if(!T3.on)lobby()}else if(d.t==='you')T3.me=d.i;else if(d.t==='go')begin(d.seed);else got3(d,0,c)}});
- c.on('close',()=>{if(T3&&T3.hc===c){const on=T3.on;T3=null;side.style.display='none';lob.style.display='none';if(on)openOnline()}})}
-setInterval(()=>{const n=user||'';if(T3?.on&&mode!=='play'&&mode!=='pause')leave();if(n!==inboxName){inbox?.destroy();inbox=null;inboxName=n}if(n&&window.Peer&&(!inbox||inbox.destroyed)){inbox=new Peer(uid(n));inbox.on('connection',incoming);inbox.on('error',e=>{if(e.type==='unavailable-id')inbox.destroy()})}},4000);
-function go(){const seed=Math.random()*1000|0;cast({t:'go',seed});begin(seed)}
-function begin(seed){
- netClose();lob.style.display='none';level=DUEL;const w0=W;W=T3.size*384;L=arena(0);W=w0;arenaMap(L,seed%3);L.duel=L.net=L.team=true;L.th=CYCLE[seed%CYCLE.length];T3.on=true;
- T3.list.forEach((p,i)=>{const x=p.team?L.w-50-i*14:36+i*14;Object.assign(p,{id:i,x,y:GY*T-16,tx:x,ty:GY*T-16,w:10,h:16,vx:0,hp:5,max:5,inv:0,face:p.team?-1:1,atk:0,ground:true,duel:true,net:true,k:0,state:'fight',frozen:0,t:0})});
- const p=T3.list[T3.me];P=newPlayer(p.x,p.y);camX=0;fx=[];parts=[];got=0;shake=0;timeStop=0;show(null);mode='play';L.boss=T3.list.find(q=>q.team!==p.team);
- $('lvl').textContent=T3.size+'v'+T3.size+' TEAMKAMPF';$('specname').textContent=skin().spec;$('bossbar').hidden=false;toast('Kampf!',1.5);hud();
-}
-function teamTick(){
- const my=T3.list[T3.me],foes=T3.list.filter(p=>p.team!==my.team);my.hp=Math.max(0,P.hp);my.x=P.x;
- for(const p of T3.list)if(p!==my){if(p.inv>0)p.inv--;p.vx=p.tx-p.x;p.x+=p.vx*.4;p.y+=(p.ty-p.y)*.5;p.ground=p.y+17>=GY*T}
- const alive=foes.filter(p=>p.hp>0).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x));L.boss=alive[0]||foes[0];$('bossbar').firstChild.textContent=L.boss.name;
- if(tick%6===0){cast({t:'s',i:T3.me,x:P.x,y:P.y,f:P.face,a:P.atk,hp:my.hp});side.textContent='';side.style.display='block';T3.list.forEach(p=>face(side,p,p.team===my.team?'#5ee6a8':'#ff5d73'))}
- const lost=T3.list.every(p=>p.team!==my.team||p.hp<=0);
- if(!alive.length||lost){cast({t:'s',i:T3.me,hp:my.hp});const won=!lost;mode=won?'clear':'over';$(won?'cleartitle':'overinfo').textContent=won?'TEAM-SIEG!':'Dein Team hat verloren.';if(won){$('clearinfo').textContent='Stark gespielt!';sfx.win()}$('bossbar').hidden=true;side.style.display='none';show(mode);T3.on=false;setTimeout(leave,1500)}
-}
-const net1=updateNet;updateNet=b=>L.team?teamTick():net1(b);
-const dmg1=damageBoss;damageBoss=n=>{if(!L.team)return dmg1(n);const b=L.boss;if(P.hp<=0||b.hp<=0||b.inv>0)return false;const d={t:'hit',to:b.id,n:Math.min(2,Math.round(n))};if(T3.host)T3.list[b.id].c?.send(d);else cast(d);b.inv=45;sfx.hit();burst(b.x+5,b.y+8,'#ff5d73',14,3);return true};
-const hurt1=hurt;hurt=(n=1,x)=>{if(!L.team)return hurt1(n,x);if(P.hp<=0||P.inv>0||P.shield>0||P.dash>0||P.spin>0)return;P.hp=Math.max(0,P.hp-n);P.inv=P.hp?90:1e9;shake=10;sfx.hurt();burst(P.x+5,P.y+8,'#ff5d73',20,3);if(!P.hp)toast('Du bist raus – schau zu!',3);hud()};
-// Bosse: ab halber Energie Wut-Phase
-const boss1=updateBoss;updateBoss=()=>{boss1();const b=L.boss;if(!b||b.duel||b.state==='dead'||b.state==='intro'||b.hp>b.max/2||b.frozen)return;
- const x=b.x+17,y=b.y+18;if(!b.rage){b.rage=1;shake=30;sfx.boom();toast('WUT-PHASE!',2);burst(x,y,BC[b.k],80,6)}
- if(tick%240===0){shake=10;for(let i=0;i<7;i++){const a=Math.PI*(1+i/6);L.shots.push({x,y,w:7,h:7,vx:Math.cos(a)*1.7,vy:Math.sin(a)*1.7,c:BC[b.k]})}}};
-const draw1=draw;draw=()=>{draw1();if(mode!=='play')return;const b=L.boss;
- for(let i=0;i<24;i++){const x=(i*97+tick*(.2+i%3*.15)-camX*.5)%W,y=H-(i*53+tick*(.3+i%4*.1))%H;R((x+W)%W,y,1+i%2,1+i%2,i%3?'#ffd23f88':'#ffffff66')}
- if(L.team){const my=T3.list[T3.me];for(const p of T3.list)if(p!==my&&p.hp>0){const X=p.x-camX-2,col=p.team===my.team?'#5ee6a8':'#ff5d73';if(p!==b){sprite(look(p.char,'','').stand,X,p.y-6,p.face<0);if(p.atk)R(X+(p.face>0?14:-10),p.y+7,10,2,'#fff')}R(X+2,p.y-11,p.hp*2,2,col);cx.fillStyle=col;cx.font='6px monospace';cx.fillText(p.name,X,p.y-13)}}
- if(b&&!b.duel&&b.rage&&b.state!=='dead'){for(let i=0;i<14;i++)R(b.x-camX+(i*11+tick)%34,b.y+b.h-(tick*2+i*13)%50,2,4,BC[b.k]);cx.strokeStyle='#ff3b5c';cx.lineWidth=3;cx.strokeRect(1,1,W-2,H-2)}
- const g=cx.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,W*.75);g.addColorStop(0,'#0000');g.addColorStop(1,'#0008');cx.fillStyle=g;cx.fillRect(0,0,W,H)};
-btn($('bonline').parentNode,'👥 FREUNDE',()=>{info='';lobby()});
-// Admin-Panel: Maps mit Bot anschauen (ohne Elo)
-let view=null;
-function mapDuel(size,v){view=[size,v];leave();netClose();startDuel();save.pending=null;persist();
- const w0=W;W=size===3?1152:768;const A=arena(0);W=w0;arenaMap(A,v);Object.assign(L,{cols:A.cols,w:A.w,big:true,th:CYCLE[(v*3+size)%CYCLE.length]});
- Object.assign(L.boss,{x:L.w-60,hp:999,max:999,name:'Bot'});$('lvl').textContent='MAP-TEST '+size+'v'+size+' · Map '+(v+1)}
-const start1=start;start=l=>l===DUEL&&L.big&&!L.net?mapDuel(...view):start1(l);
-const maps=box('text-align:center',$('panel'));box('margin:8px',maps,'div','BOT-DUELL: MAPS ANSCHAUEN');
-for(const size of[1,2,3]){const r=box('margin:4px',maps);for(const v of[0,1,2])btn(r,size+'v'+size+' MAP '+(v+1),()=>{if(isBoss())mapDuel(size,v)})}
-for(const size of[2,3])$('n'+size).onclick=()=>{if(!user){info='';return lobby()}netClose();leave();T3={host:true,size,on:false,me:0,list:[{...me(),team:0}]};info='';lobby()};
 </script>
 <script>
 "use strict";
