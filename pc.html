@@ -1076,7 +1076,7 @@ function renderOpts(){const onoff=v=>v?'AN':'AUS',pct=v=>Math.round(v*100)+'%';
  $('opts').innerHTML='<h2>EINSTELLUNGEN</h2>'+row(btn('lang','Sprache: '+(O.lang==='de'?'Deutsch':'English')))+
  row(btn('music','Musik: '+pct(O.music)),btn('sfx','Effekte: '+pct(O.sfx)))+
  row(btn('shake','Wackeln: '+onoff(O.shake)),btn('fx','Partikel: '+onoff(O.fx)),btn('smooth','Grafik: '+(O.smooth?'weich':'pixelig')))+
- (PLATFORM==='pc'?'<p>TASTEN</p>'+row(...Object.keys(ACT).map(a=>btn('k:'+a,ACT[a]+': '+(waitKey===a?'Drück eine Taste …':Object.keys(MAP).filter(c=>MAP[c]===a).map(c=>c.replace(/^Key|^Digit|^Arrow/,'')).join('/')))),btn('reset','STANDARD')):'')+row(btn('back','ZURÜCK'))}
+ (PLATFORM==='pc'?'<p>TASTEN</p>'+row(...Object.keys(ACT).map(a=>btn('k:'+a,ACT[a]+': '+(waitKey===a?'Drück eine Taste …':Object.keys(MAP).filter(c=>MAP[c]===a).map(keyName).join('/')))),btn('reset','STANDARD')):'')+row(btn('back','ZURÜCK'))}
 $('opts').onclick=e=>{const a=e.target.closest('button')?.dataset.o;if(!a)return;document.activeElement.blur();
  if(a==='back'){waitKey=null;if(mode==='pause')show('pause');else go('title');return}
  if(a==='lang'){O.lang=O.lang==='de'?'en':'de'}
@@ -1085,10 +1085,22 @@ $('opts').onclick=e=>{const a=e.target.closest('button')?.dataset.o;if(!a)return
  else if(a.startsWith('k:'))waitKey=a.slice(2);
  else O[a]=!O[a];
  saveOpts();renderOpts();if(a==='lang')trNode(document.body)};
+const keyName=c=>c.startsWith('Mouse')?(O.lang==='de'?['Maus links','Maus Mitte','Maus rechts','Maus Seite 1','Maus Seite 2']:['Left click','Middle click','Right click','Mouse side 1','Mouse side 2'])[c.slice(5)]:c.replace(/^Key|^Digit|^Arrow/,'');
+function assign(code){const old=Object.keys(MAP).filter(c=>MAP[c]===waitKey),other=MAP[code];old.forEach(c=>delete MAP[c]);MAP[code]=waitKey;
+ if(other&&other!==waitKey&&!Object.values(MAP).includes(other)&&old[0])MAP[old[0]]=other;O.map={...MAP};for(const k in kb)kb[k]=0}
 addEventListener('keydown',e=>{if(!waitKey||$('opts').hidden)return;e.preventDefault();e.stopImmediatePropagation();
- if(e.code!=='Escape'){const old=Object.keys(MAP).filter(c=>MAP[c]===waitKey),other=MAP[e.code];old.forEach(c=>delete MAP[c]);MAP[e.code]=waitKey;
-  if(other&&other!==waitKey&&!Object.values(MAP).includes(other)&&old[0])MAP[old[0]]=other;O.map={...MAP};for(const k in kb)kb[k]=0}
- waitKey=null;saveOpts();renderOpts()},true);
+ if(e.code!=='Escape')assign(e.code);waitKey=null;saveOpts();renderOpts()},true);
+if(PLATFORM==='pc'){let skip=false,held=0;
+ addEventListener('pointerdown',e=>{skip=false;if(e.pointerType!=='mouse'||!waitKey||$('opts').hidden||e.target.closest('[data-o="back"]'))return;
+  e.preventDefault();e.stopImmediatePropagation();skip=true;assign('Mouse'+e.button);waitKey=null;saveOpts();renderOpts()},true);
+ addEventListener('click',e=>{if(skip){skip=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+ const mouse=e=>{if(e.pointerType!=='mouse')return;
+  [1,4,2,8,16].forEach((bit,i)=>{const k=MAP['Mouse'+i],now=e.buttons&bit,was=held&bit;if(!k)return;
+   if(now&&!was&&mode==='play'&&!e.target.closest('button'))kb[k]=1;else if(!now&&was)kb[k]=0});
+  held=e.buttons;paintKeys()};
+ for(const ev of['pointerdown','pointermove','pointerup','pointercancel'])addEventListener(ev,mouse);
+ addEventListener('mouseup',e=>{if(e.button>2&&mode==='play')e.preventDefault()});
+}
 screens.push('opts');
 for(const id of['title','pause']){const b=document.createElement('button');b.className='btn';b.textContent='⚙ EINSTELLUNGEN';b.onclick=()=>{unlock();renderOpts();show('opts')};$(id).appendChild(b)}
 saveOpts();trNode(document.body);
