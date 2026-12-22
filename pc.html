@@ -114,7 +114,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--mint)}
 <div class="screen" id="title" hidden>
  <h1>PIXELKRONE</h1>
  <p>50 Level. Fünf Bosse. Hol dir die Krone zurück!</p>
- <div class="row"><button class="btn gold" id="bplay">SPIELEN</button><button class="btn gold" id="bduel">⚔ 1v1 BOT</button><button class="btn gold" id="bonline">🌐 1v1 ONLINE</button><button class="btn" id="bendless">∞ UNENDLICH</button><button class="btn" data-go="shop">SHOP</button><button class="btn" id="bsound">TON: AN</button></div>
+ <div class="row"><button class="btn gold" id="bplay">SPIELEN</button><button class="btn gold" id="bonline">🌐 ONLINE-MODUS</button><button class="btn" id="bendless">∞ UNENDLICH</button><button class="btn" data-go="shop">SHOP</button><button class="btn" id="bsound">TON: AN</button></div>
  <div class="row"><button class="btn small" id="bname">NAME TAG</button><button class="btn small" id="bpanel" hidden>★ ADMIN PANEL</button><button class="btn small" id="bbackup">SICHERN / LADEN</button><button class="btn small" id="blogout">ABMELDEN</button></div>
  <p id="who"></p>
 </div>
@@ -124,7 +124,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--mint)}
 <div class="screen" id="over" hidden><h2>AUTSCH!</h2><p id="overinfo"></p><button class="btn gold" id="bretry">NOCHMAL</button><div class="row"><button class="btn" data-go="shop">SHOP</button><button class="btn" data-go="select">LEVELAUSWAHL</button></div></div>
 <div class="screen" id="clear" hidden><h2 id="cleartitle">GESCHAFFT!</h2><p id="clearinfo"></p><button class="btn gold" id="bnext">WEITER</button><div class="row"><button class="btn" data-go="shop">SHOP</button><button class="btn" data-go="select">LEVELAUSWAHL</button></div></div>
 <div class="screen" id="backup" hidden><h2>SICHERUNG</h2><p id="bkmsg" role="status"></p><textarea id="bkcode" aria-label="Sicherungscode" rows="5" style="width:min(520px,90%);font:14px monospace;-webkit-user-select:text;user-select:text;touch-action:auto"></textarea><div class="row"><button class="btn gold" id="bkcopy">KOPIEREN</button><button class="btn" id="bkload">CODE LADEN</button><button class="btn" data-go="title">ZURÜCK</button></div></div>
-<div class="screen" id="online" hidden><h2>ONLINE 1v1</h2><p id="netmsg" role="status"></p><div class="row"><button class="btn gold" id="nrandom">ZUFALLSGEGNER</button><button class="btn" id="nhost">CODE ERSTELLEN</button></div><div class="row"><input id="ncode" maxlength="6" placeholder="CODE" aria-label="Freundes-Code" style="width:8em;font-size:18px;text-transform:uppercase;text-align:center"><button class="btn" id="njoin">BEITRETEN</button></div><button class="btn small" data-go="title">ZURÜCK</button></div>
+<div class="screen" id="online" hidden><h2>ONLINE-MODUS</h2><div class="row"><button class="btn gold">⚔ 1v1</button><button class="btn" disabled>2v2 · BALD</button><button class="btn" disabled>3v3 · BALD</button></div><p id="netmsg" role="status"></p><div class="row"><button class="btn gold" id="nrandom">ZUFALLSGEGNER</button><button class="btn" id="nhost">CODE ERSTELLEN</button></div><div class="row"><input id="ncode" maxlength="6" placeholder="CODE" aria-label="Freundes-Code" style="width:8em;font-size:18px;text-transform:uppercase;text-align:center"><button class="btn" id="njoin">BEITRETEN</button></div><button class="btn small" data-go="title">ZURÜCK</button></div>
 <div class="screen" id="opts" hidden></div>
 <style>#move,#acts .tb:not(#bspec),#rotate{display:none!important}</style>
 <div id="rotate"><h2>↻</h2><p>Bitte dreh dein Gerät ins Querformat.</p><button class="btn small" id="bforce">TROTZDEM SPIELEN</button></div>
@@ -224,6 +224,7 @@ const NEW=[
  ['tiger','Tiger',700,'PRANKE',200,'Langer Sprint durch alle Gegner.',['.oo......oo.','.owo....owo.','.oooooooooo.','ookoooooooko','ooooekooekoo','okoooooooook','.oowwkkwwoo.','..owwwwwwo..','...oooooo...'],{o:'#f59a2c',w:'#fff',k:'#2a160c',e:'#3c9e52',s:'#f59a2c',a:'#d97a18',c:'#fff',b:'#a85a10',y:'#2a160c'},'#ffb14a']];
 NEW.push(['kaktus','Kaktus-Kalle',750,'STACHELN',300,'Verschießt Stacheln in beide Richtungen.',['.....pp.....','....pppp....','...gggggg...','..gGggggGg..','..ggeggegg..','..gggggggg..','..gGgkkgGg..','..gggggggg..','...gggggg...'],{p:'#ff6fae',g:'#3faa55',G:'#b8f07a',e:'#111',k:'#14451f',s:'#3faa55',a:'#2f8a45',c:'#b8f07a',b:'#8a5a30',y:'#ffd23f',o:'#5a3a20'},'#b8f07a']);
 for(const[id,name,price,spec,cd,desc,head,pal,blade]of NEW){HEADS[id]=head;SKINS.splice(-1,0,{id,name,price,spec,cd,desc,pal,blade})}
+for(const[id,spec,desc]of[['alien','BEAMEN','Teleportiert sich nach vorne.'],['skelett','GEISTERFORM','4 Sekunden unverwundbar.'],['tiger','BRÜLLEN','Druckwelle trifft alles in der Nähe und löscht Geschosse.'],['yeti','LAWINE','Trifft alles am Boden links und rechts.']])Object.assign(SKINS.find(s=>s.id===id),{spec,desc});
 const LOOKS={gold:['Gold',150,'#ffc61a',.7],schatten:['Schatten',120,'#160a2e',.65],eis:['Eis',120,'#9fe8ff',.65],pink:['Pink',100,'#ff4fb0',.65]};
 const ACC={krone:['Krone',200,[[4,5,6,2,'#ffd23f'],[4,3,1,2,'#ffd23f'],[6,4,2,1,'#ffd23f'],[9,3,1,2,'#ffd23f']]],
  zylinder:['Zylinder',120,[[3,6,8,1,'#111'],[4,3,6,3,'#111'],[4,5,6,1,'#e8404f']]],
@@ -238,8 +239,13 @@ function look(id,sk=(save.look[id]||{}).skin,ac=(save.look[id]||{}).acc){
  const pal=Object.assign({},SKINS.find(s=>s.id===id).pal),L2=LOOKS[sk],A=ACC[ac],out={};
  if(L2)for(const k in pal)if(k!=='e'&&!(k==='s'&&'ritter robo drache admin'.indexOf(id)<0))pal[k]=mix(pal[k],L2[2],L2[3]);
  for(const f in LEGS){const c=mk(14,23),g=c.getContext('2d'),deco=()=>{for(const[x,y,w,h,col]of A[2]){g.fillStyle=col;g.fillRect(x,y,w,h)}};
-  if(A&&A[3])deco();g.drawImage(paint([...HEADS[id],...BODY,...LEGS[f]],pal),0,4);if(A&&!A[3])deco();out[f]=c}
+  if(A&&A[3])deco();g.drawImage(paint([...HEADS[id],...BODY,...LEGS[f]],pal),0,4);if(A&&!A[3])deco();shade(g);out[f]=c}
  return cache[key]=out}
+function shade(g){const im=g.getImageData(0,0,14,23),d=im.data,o=d.slice(),on=(x,y)=>x>=0&&x<14&&y>=0&&y<23&&o[(y*14+x)*4+3]>0;
+ for(let y=0;y<23;y++)for(let x=0;x<14;x++){const i=(y*14+x)*4;
+  if(on(x,y)){const f=!on(x,y-1)||!on(x-1,y)?45:!on(x+1,y)?-40:0;for(let k=0;k<3;k++)d[i+k]=Math.max(0,Math.min(255,o[i+k]+f))}
+  else if(on(x+1,y)||on(x-1,y)||on(x,y+1)||on(x,y-1))d.set([12,8,24,255],i)}
+ g.putImageData(im,0,0)}
 const tinted={};
 const MOVES=[['leap','summon','leap'],['charge','rain','charge'],['fire','leap','rain'],['tele','ring','fire'],['charge','ring','tele','fire','leap','rain']];
 const BC=['#6fdc6a','#aef0ff','#ff8a3c','#e08cff','#ff3b5c'];
@@ -345,6 +351,10 @@ function arena(k){
  return{cols,diff:10,coins:[],foes:[],movers:[],check:null,goal:1e9,w:n*T,shots:[],boss:{x:n*T-80,y:GY*T-40,w:34,h:40,vx:0,vy:0,k,hp:25+k*16,max:25+k*16,inv:0,t:0,state:'intro',timer:100,face:-1,frozen:0,last:''}};
 }
 
+function arenaMap(A,v){
+ const n=A.cols.length,put=(x,h,len)=>{for(let i=x;i<x+len;i++)for(const c of[i,n-1-i])A.cols[c][GY-h]='='};
+ [[[8,3,4],[14,5,5],[21,3,3]],[[6,3,3],[11,5,3],[16,7,4],[22,4,2]],[[9,4,7],[19,2,3],[20,6,4]]][v].forEach(p=>put(...p));
+}
 /* ---------- Spielzustand ---------- */
 let mode='menu',level=0,L=build(0),P,camX=0,tick=0,shake=0,fx=[],parts=[],got=0;
 const keys={left:0,right:0,jump:0,atk:0,spec:0,zeit:0,loch:0},prev={};
@@ -396,7 +406,7 @@ function updateDuel(b){
  b.vy=Math.min(b.vy+.22,5);b.x=Math.max(T,Math.min(L.w-T-b.w,b.x+b.vx));b.y+=b.vy;b.ground=b.y+b.h>=GY*T;if(b.ground){b.y=GY*T-b.h;b.vy=0}
 }
 function start(l){
- if(l===DUEL)return L.net?openOnline():startDuel();
+ if(l===DUEL)return openOnline();
  level=l;L=isB(l)?arena(Math.floor(l/11)):build(Math.max(0,num(l)),l===ENDLESS);healAt=100;themeSeen=-1;P=newPlayer(40,GY*T-16);camX=0;fx=[];parts=[];got=0;shake=0;timeStop=0;
  show(null);mode='play';
  $('lvl').textContent=isB(l)?'BOSSKAMPF '+(Math.floor(l/11)+1)+'/5':l===ENDLESS?'∞ 0 m':'LEVEL '+(num(l)+1)+' · '+THEMES[lvlTheme(l)].n;
@@ -473,8 +483,8 @@ function zap(k,r,max,n,bn){
  const b=L.boss;if(b&&b.hp>0&&Math.hypot(b.x-P.x,b.y-P.y)<r){b.inv=0;damageBoss(bn);any=true;fx.push({k,x:from.x,y:from.y,x2:b.x+17,y2:b.y+18,t:18})}
  return any;
 }
-const WPN={skelett:'bogen',engel:'bogen',yeti:'hammer',robo:'hammer',frosch:'speer',pirat:'speer',magier:'stab',zeit:'stab',kaktus:'bumerang'};
-const WN={schwert:'Schwert',bogen:'Bogen',hammer:'Hammer',speer:'Speer',stab:'Zauberstab',bumerang:'Bumerang'};
+const WPN={skelett:'bogen',engel:'bogen',yeti:'hammer',robo:'hammer',frosch:'speer',pirat:'speer',magier:'stab',zeit:'stab',kaktus:'bumerang',ninja:'bumerang',blitz:'speer',astro:'stab',alien:'bogen',tiger:'krallen',vampir:'sense'};
+const WN={schwert:'Schwert',bogen:'Bogen',hammer:'Hammer',speer:'Speer',stab:'Zauberstab',bumerang:'Bumerang',krallen:'Krallen',sense:'Sense'};
 const ranged=w=>w==='bogen'||w==='stab'||w==='bumerang';
 function shoot(k,d,y,n){fx.push({k,x:P.x+(d>0?8:-8),y,w:10,h:5,vx:d*(k==='bumerang'?3.6:4.6),t:k==='bumerang'?50:60,n,set:new Set()})}
 function weapon(w,x,y,f,on,color){const q=(a,b,c,d,col)=>R(x+(f>0?a:-a-c),y+b,c,d,col);
@@ -483,17 +493,19 @@ function weapon(w,x,y,f,on,color){const q=(a,b,c,d,col)=>R(x+(f>0?a:-a-c),y+b,c,
  else if(w==='speer'){const e=on?10:0;q(e,9,18,2,'#6a4630');q(18+e,8,5,4,color)}
  else if(w==='stab'){q(6,1,2,13,'#6a4630');q(5,-3,4,4,on?'#fff':color)}
  else if(w==='bumerang'&&!on){q(6,6,3,8,color);q(9,6,5,3,color)}
+ else if(w==='krallen'){for(const y of[6,9,12])q(on?8:5,y,on?9:4,1,color)}
+ else if(w==='sense'){if(on){q(5,9,15,2,'#6a4630');q(17,10,3,9,color)}else{q(6,-2,2,15,'#6a4630');q(7,-3,9,3,color);q(14,0,2,3,color)}}
  else if(w==='schwert'){if(on)q(5,9,13,2,color);else{q(6,2,2,8,color);q(5,9,2,3,'#6a4630')}}
 }
 function special(){
  const s=skin();if(P.cd>0)return;P.cd=P.cdm=Math.round(s.cd*(1-.1*(upg().cd||0)));sfx.spec();
  if(s.id==='ritter'){P.shield=180}
  if(s.id==='kaktus')for(const d of[-1,1])for(const y of[-3,4,11])shoot('pfeil',d,P.y+y,2);
- if(s.id==='alien'){zap('bolt',170,10,4,4);shake=8}
- if(s.id==='skelett')for(const v of[2,3.2,4.4])fx.push({k:'ball',x:P.x+5,y:P.y+2,w:8,h:8,vx:P.face*v,vy:-2.6,t:100});
+ if(s.id==='alien'){for(let i=0;i<24;i++){const x=P.x+P.face*4;if(x<T||x>L.w-T-10||tile(Math.floor((x+5)/T),Math.floor((P.y+8)/T))==='#')break;P.x=x}P.inv=40;burst(P.x+5,P.y+8,'#7be85a',20)}
+ if(s.id==='skelett'){P.inv=240;burst(P.x+5,P.y+8,'#eee8d5',30)}
  if(s.id==='engel'){P.hp=Math.min(maxHp(),P.hp+2);P.shield=90;hud()}
  if(s.id==='zeit')timeStop=180;
- if(s.id==='tiger'){P.dash=24;P.hitSet=new Set()}
+ if(s.id==='tiger'){strike({x:P.x-60,y:P.y-30,w:130,h:60},3);L.shots=[];fx.push({k:'nova',x:P.x+5,y:P.y+8,t:30});shake=16}
  if(s.id==='pirat')fx.push({k:'ball',x:P.x+5,y:P.y+2,w:8,h:8,vx:P.face*3.4,vy:-2.4,t:100});
  if(s.id==='samurai')P.spin=60;
  if(s.id==='vampir'){if(zap('blood',120,8,3,4)&&P.hp<maxHp()){P.hp++;hud()}}
@@ -502,7 +514,7 @@ function special(){
  if(s.id==='ninja'){P.dash=14;P.hitSet=new Set()}
  if(s.id==='frosch'){P.vy=-6;P.slam=true;burst(P.x+5,P.y+16,'#d9f59a',16)}
  if(s.id==='magier')fx.push({k:'fire',x:P.x+(P.face>0?10:-10),y:P.y+3,w:10,h:10,vx:P.face*4,t:90,set:new Set()});
- if(s.id==='yeti'){for(const f of L.foes)if(onScreen(f))f.frozen=300;if(L.boss)L.boss.frozen=150;L.shots=[];fx.push({k:'nova',x:P.x+5,y:P.y+8,t:30})}
+  if(s.id==='yeti'){strike({x:P.x-150,y:P.y+4,w:310,h:16},3);for(const d of[-150,-75,75,150])burst(P.x+d,P.y+14,'#dff6ff',14,3);fx.push({k:'wave',x:P.x+5,y:P.y+16,t:18});shake=14}
  if(s.id==='robo'){const x=P.face>0?P.x+10:P.x-200;const box={x,y:P.y+2,w:200,h:9};strike(box,3);L.shots=L.shots.filter(q=>!hit(box,q));fx.push({k:'laser',x,y:P.y+5,t:14});shake=6}
  if(s.id==='drache'||s.id==='admin'){fx.push({k:'meteor',t:40});shake=20}
 }
@@ -543,7 +555,7 @@ function updatePlayer(){
  p.on=null;
  for(const m of L.movers)if(p.vy>=0&&p.x+p.w>m.x&&p.x<m.x+m.w&&p.y+p.h>=m.y&&p.y+p.h-p.vy<=m.y+2){p.y=m.y-p.h;p.vy=0;p.on=m;p.ground=true}
  if(p.slam&&p.ground&&wasAir&&p.vy===0){p.slam=false;shake=12;sfx.boom();fx.push({k:'wave',x:p.x+5,y:p.y+16,t:18});strike({x:p.x-50,y:p.y-12,w:110,h:32},3)}
- if(p.atk>0){p.atk--;const w=WPN[save.skin],reach=w==='speer'?34:w==='hammer'?26:22,box={x:p.face>0?p.x+7:p.x+3-reach,y:p.y-3,w:reach,h:21};if(!ranged(w))strike(box,w==='hammer'?2:1,p.swing);L.shots=L.shots.filter(s=>{if(!ranged(w)&&hit(box,s)&&!s.wave){burst(s.x,s.y,'#fff',6);return false}return true})}
+ if(p.atk>0){p.atk--;const w=WPN[save.skin],reach=w==='speer'?34:w==='hammer'?26:w==='sense'?30:w==='krallen'?18:22,box={x:p.face>0?p.x+7:p.x+3-reach,y:p.y-3,w:reach,h:21};if(!ranged(w))strike(box,w==='hammer'?2:1,p.swing);L.shots=L.shots.filter(s=>{if(!ranged(w)&&hit(box,s)&&!s.wave){burst(s.x,s.y,'#fff',6);return false}return true})}
  if(p.atkCd>0)p.atkCd--;if(p.cd>0)p.cd--;if(p.inv>0)p.inv--;if(p.shield>0){p.shield--;strike({x:p.x-7,y:p.y-5,w:24,h:24},2)}
  if(p.ground&&!p.on&&tile(Math.floor((p.x-12)/T),GY)==='#'&&tile(Math.floor((p.x+22)/T),GY)==='#'&&Math.abs(p.y+16-GY*T)<1&&tile(Math.floor((p.x+5)/T),GY-1)==='.'){p.safeX=p.x;p.safeY=p.y}
  // Sprungfeder
@@ -753,7 +765,7 @@ function update(){
   music();updateWorld();
   if(mode==='play'){updatePlayer();if(mode==='play'){updateFoes();updateBoss()}}
   camX=Math.round(Math.max(0,Math.min(L.w-W,P.x-W*.4+P.face*14))*.14+camX*.86);
-  if(L.boss)camX=Math.round((L.w-W)/2);
+  if(L.boss&&!L.net)camX=Math.round((L.w-W)/2);
   if(tick%3===0){const s=skin();$('cd').style.height=(P.cd/(P.cdm||s.cd)*100)+'%';$('cdz').style.height=(P.cdz/6)+'%';$('cdl').style.height=(P.cdl/4.2)+'%'}
  }else if(mode==='menu'){camX=(camX+.5)%(L.w-W)}
  if(mode!=='pause'){for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=.08;q.t--}parts=parts.filter(q=>q.t>0)}
@@ -810,7 +822,7 @@ function setup(c,isHost){
  c.on('close',()=>{if(g===gen&&L.net&&(mode==='play'||mode==='pause'))duelEnd(true)});
 }
 function startNet(d,isHost){
- clearTimeout(retry);peer.disconnect();level=DUEL;const w0=W;W=384;L=arena(0);W=w0;L.duel=L.net=true;L.th=CYCLE[0];
+ clearTimeout(retry);peer.disconnect();level=DUEL;const seed=save.elo+(+d.elo||100),w0=W;W=768;L=arena(0);W=w0;arenaMap(L,seed%3);L.duel=L.net=true;L.th=CYCLE[seed%CYCLE.length];
  const mine=isHost?40:L.w-60,their=isHost?L.w-60:40;
  L.boss={duel:true,net:true,k:0,char:d.char,sk:LOOKS[d.sk]?d.sk:'',ac:ACC[d.ac]?d.ac:'',x:their,y:GY*T-16,tx:their,ty:GY*T-16,w:10,h:16,vx:0,hp:5,max:5,inv:0,t:0,state:'intro',timer:90,face:isHost?-1:1,frozen:0,atk:0,ground:true,last:Date.now()};
  save.pending=Math.max(1,+d.elo||100);persist();P=newPlayer(mine,GY*T-16);camX=0;fx=[];parts=[];got=0;shake=0;timeStop=0;show(null);mode='play';
@@ -902,7 +914,6 @@ function renderShop(){
  if(tab==='acc')for(const k in ACC){const[n,price]=ACC[k];item(n,'Nur Aussehen. Einmal kaufen, für alle Charaktere.',look(id,cur.skin,k).stand,save.accs.includes(k),cur.acc===k,price,()=>save.accs.push(k),()=>wear('acc',k),()=>wear('acc',''))}
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{unlock();go(b.dataset.go)});
-$('bduel').onclick=()=>{unlock();startDuel()};
 $('bendless').onclick=()=>{unlock();start(ENDLESS)};
 $('bplay').onclick=()=>{unlock();go('select')};
 $('bshopback').onclick=()=>{const t=shopFrom==='shop'?'title':shopFrom;if(t==='select')renderLevels();show(t)};
